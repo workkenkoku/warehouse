@@ -210,7 +210,7 @@ function printCarton(o,x){var ks=Object.keys(x.lines),q=0;
  srvPrint()}
 function ts(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
 $("scan").addEventListener("keydown",function(e){if(e.key==="Enter"){var v=this.value.trim();this.value="";if(v)scan(v)}});
-document.addEventListener("click",function(e){if(!/^(SELECT|TEXTAREA|OPTION)$/.test(e.target.tagName))setTimeout(function(){if(!$("impbox").hidden||$("bm").style.display==="flex")return;$("scan").focus()},0)});
+document.addEventListener("click",function(e){if(!/^(SELECT|TEXTAREA|OPTION)$/.test(e.target.tagName))setTimeout(function(){if(!$("impbox").hidden||$("bm").style.display==="flex"||$("lg").style.display==="flex")return;$("scan").focus()},0)});
 $("ord").onchange=function(){S.sel=this.value;render();var L=lack(O());say("已切換訂單 "+S.sel+(L.q?"：尚缺 "+L.n+" 項、"+L.q+" 件":"：已全部完成"),L.q?"wn":"ok")};
 $("undo").onclick=function(){var o=O(),c=o&&o.last;if(!c||!o.cur[c]){say("沒有可復原的項目","wn");return}
  emit("undo",{code:c});render();say("已復原 1 件："+name(o,c),"wn")};
