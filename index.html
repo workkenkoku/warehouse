@@ -40,6 +40,7 @@ textarea{width:100%;height:110px;font-family:monospace;font-size:13px}
 .t.ok{background:var(--okbg);color:var(--ok)}.t.er{background:var(--erbg);color:var(--er)}.t.wn{background:var(--wnbg);color:var(--wn)}
 @media(max-width:600px){.w{padding:10px}.card{padding:10px}table th,table td{padding:6px 4px;font-size:13px}.it td.nm{max-width:4.2em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.it td{white-space:normal}.it .pc,.it .lg{display:none}.it button.s{padding:5px 8px;font-size:13px;margin:1px 0}}
 @media print{#tw{display:none}}
+#scan{min-height:48px;padding:8px 10px;border-radius:8px;background:var(--card);word-break:break-all}#scan:empty::before{content:"請直接用條碼槍掃描";color:var(--mu);font-size:16px}
 </style>
 </head>
 <body>
@@ -56,7 +57,8 @@ textarea{width:100%;height:110px;font-family:monospace;font-size:13px}
 </div>
 <div class="bar"><i id="pg" style="width:0"></i></div>
 <div class="row" style="margin-top:8px">
-<input id="scan" placeholder="掃描商品條碼後按 Enter（條碼槍會自動送出）" autocomplete="off" inputmode="none">
+<div id="scan"></div>
+<input id="man" type="tel" autocomplete="off" placeholder="手動輸入條碼" style="flex:1;min-width:150px"><button id="manok">送出</button>
 <button id="undo">復原上一筆</button><button id="lack">只看未完成</button>
 </div>
 <div id="msg">請選擇訂單並開始掃描</div>
@@ -209,9 +211,16 @@ function printCarton(o,x){var ks=Object.keys(x.lines),q=0;
  $("pa").innerHTML='<h2 style="font-size:20px">裝箱清單</h2><p>訂單號：<b>'+esc(S.sel)+'</b>　箱號：<b>第 '+x.no+' 箱</b>　時間：'+esc(x.time)+'</p><table><thead><tr><th>條碼</th><th>品名</th><th style="text-align:right">數量</th></tr></thead><tbody>'+rows+'</tbody><tfoot><tr><td colspan="2"><b>合計（'+ks.length+' 項）</b></td><td style="text-align:right"><b>'+q+'</b></td></tr></tfoot></table>';
  srvPrint()}
 function ts(){var d=new Date(),p=function(n){return(n<10?"0":"")+n};return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())}
-$("scan").addEventListener("keydown",function(e){if(e.key==="Enter"){var v=this.value.trim();this.value="";if(v)scan(v)}});
+var kb="",kt=0;
+function keyChar(e){var c=e.code||"",m;if(m=c.match(/^(Digit|Numpad)([0-9])$/))return m[2];if(m=c.match(/^Key([A-Z])$/))return e.shiftKey?m[1]:m[1].toLowerCase();if(c==="Minus"||c==="NumpadSubtract")return"-";return/^[0-9A-Za-z-]$/.test(e.key)?e.key:""}
+document.addEventListener("keydown",function(e){var t=e.target.tagName;if(t==="INPUT"||t==="TEXTAREA"||e.ctrlKey||e.metaKey||e.altKey)return;
+ if($("lg").style.display==="flex"||$("bm").style.display==="flex")return;
+ if(e.key==="Enter"||e.code==="Enter"||e.code==="NumpadEnter"||e.key==="Tab"){e.preventDefault();var v=kb;kb="";$("scan").textContent="";if(v)scan(v);return}
+ var ch=keyChar(e);if(!ch)return;e.preventDefault();var n=Date.now();if(n-kt>3000)kb="";kt=n;kb+=ch;$("scan").textContent=kb},true);
+function manual(){var v=$("man").value.trim();$("man").value="";$("man").blur();if(v)scan(v)}
+$("manok").onclick=manual;$("man").addEventListener("keydown",function(e){if(e.key==="Enter")manual()});
 document.addEventListener("click",function(e){if(!/^(SELECT|TEXTAREA|OPTION)$/.test(e.target.tagName))setTimeout(function(){if(!$("impbox").hidden||$("bm").style.display==="flex"||$("lg").style.display==="flex")return;$("scan").focus()},0)});
-$("ord").onchange=function(){S.sel=this.value;render();var L=lack(O());say("已切換訂單 "+S.sel+(L.q?"：尚缺 "+L.n+" 項、"+L.q+" 件":"：已全部完成"),L.q?"wn":"ok")};
+$("ord").onchange=function(){S.sel=this.value;this.blur();render();var L=lack(O());say("已切換訂單 "+S.sel+(L.q?"：尚缺 "+L.n+" 項、"+L.q+" 件":"：已全部完成"),L.q?"wn":"ok")};
 $("undo").onclick=function(){var o=O(),c=o&&o.last;if(!c||!o.cur[c]){say("沒有可復原的項目","wn");return}
  emit("undo",{code:c});render();say("已復原 1 件："+name(o,c),"wn")};
 $("close").onclick=function(){var o=O();if(!o||!Object.keys(o.cur).length){say("目前箱子是空的","wn");return}
